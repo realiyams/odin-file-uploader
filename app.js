@@ -37,8 +37,17 @@ app.use(passport.initialize());
 app.use(passport.session());
 app.use(flash());
 
+app.get("/", (req, res) => {
+  if (req.isAuthenticated && req.isAuthenticated()) {
+    return res.redirect("/dashboard");
+  }
+  return res.redirect("/login");
+});
+
 app.use("/", require("./routes/auth"));
 app.use("/", require("./routes/files"));
+
+
 
 const PORT = 3000;
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
