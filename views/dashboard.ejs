@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>My Drive</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+
+  <div id="dashboard-container">
+    <!-- Header -->
+    <div id="dashboard-header">
+      <div>
+        <h1>My Drive</h1>
+        <div id="dashboard-email">
+          ( <%= user.email %> )
+        </div>
+      </div>
+      <div id="dashboard-actions">
+        <button id="btn-new-folder"><i class="fa-solid fa-folder-plus"></i></button>
+        <button id="btn-upload-file"><i class="fa-solid fa-upload"></i></button>
+
+        <!-- Logout -->
+        <form action="/logout" method="POST" style="display:inline;">
+          <button type="submit" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i></button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <nav id="breadcrumb">
+      <% let accumulatedPath="" ; %>
+        <% breadcrumbs.forEach((crumb, index)=> {
+          if (index > 0) accumulatedPath += (accumulatedPath ? "/" : "") + crumb.slug;
+          %>
+          <a href="/dashboard<%= index === 0 ? "" : " /" + accumulatedPath %>">
+            <%= crumb.name %>
+          </a>
+          <% if (index < breadcrumbs.length - 1) { %> / <% } %>
+              <% }) %>
+    </nav>
+
+    <!-- Items List -->
+    <ul id="items-list">
+      <% if (items.length===0) { %>
+        <li class="no-items">No files or folders</li>
+        <% } else { %>
+          <% items.forEach(item=> { %>
+            <li>
+              <div class="item-left">
+                <% if (item.type==="folder" ) { %>
+                  📁
+                  <a href="/dashboard/<%= item.fullPath %>" class="item-name">
+                    <%= item.name %>
+                  </a>
+                  <% } else { %>
+                    📄
+                    <a href="/dashboard/<%= item.fullPath %>" class="item-name">
+                      <%= item.filename %>
+                    </a>
+                    <% } %>
+              </div>
+
+              <div class="item-actions">
+                <% if (item.type==="folder" ) { %>
+                  <!-- Edit Folder -->
+
+                  <button type="button" class="item-edit-btn" data-id="<%= item.id %>" title="Edit">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                  </button>
+                  <% } else { %>
+                    <!-- Download File -->
+                    <a href="/download/<%= item.fullPath %>" class="item-download-btn" title="Download">
+                      <i class="fa-solid fa-download"></i>
+                    </a>
+                    <% } %>
+
+                      <!-- Delete -->
+                      <form
+                        action="<%= item.type === 'folder' ? '/dashboard/folder/' + item.id + '/delete' : '/dashboard/file/' + item.id + '/delete' %>"
+                        method="POST" style="display:inline;">
+                        <button type="submit" class="item-delete-btn" title="Delete">
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      </form>
+              </div>
+            </li>
+            <% }) %>
+              <% } %>
+    </ul>
+  </div>
+
+  <!-- Modal New Folder -->
+  <div id="modal-new-folder" class="modal">
+    <div class="modal-content">
+      <span class="close" id="close-new-folder">&times;</span>
+      <h2>New Folder</h2>
+      <form action="/dashboard/folder/new" method="POST">
+        <input type="text" name="name" placeholder="Folder name" required>
+        <% if (currentFolder) { %>
+          <input type="hidden" name="parentFolderId" value="<%= currentFolder.id %>">
+          <% } %>
+            <button type="submit">Create</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Upload File -->
+  <div id="modal-upload-file" class="modal">
+    <div class="modal-content">
+      <span class="close" id="close-upload-file">&times;</span>
+      <h2>Upload File</h2>
+      <form action="/dashboard/upload" method="POST" enctype="multipart/form-data">
+        <input type="file" name="file" required>
+        <% if (currentFolder) { %>
+          <input type="hidden" name="folderId" value="<%= currentFolder.id %>">
+          <% } %>
+            <button type="submit">Upload</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Edit Folder -->
+  <div id="modal-edit-folder" class="modal">
+    <div class="modal-content">
+      <span class="close" id="close-edit-folder">&times;</span>
+      <h2>Edit Folder</h2>
+      <form id="form-edit-folder" method="POST">
+        <input type="text" name="name" id="edit-folder-name" placeholder="Folder name" required>
+        <button type="submit">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JS modal -->
+  <script>
+    const modalNewFolder = document.getElementById("modal-new-folder");
+    const btnNewFolder = document.getElementById("btn-new-folder");
+    const closeNewFolder = document.getElementById("close-new-folder");
+
+    btnNewFolder.onclick = () => modalNewFolder.style.display = "block";
+    closeNewFolder.onclick = () => modalNewFolder.style.display = "none";
+    window.onclick = (e) => {
+      if (e.target == modalNewFolder) modalNewFolder.style.display = "none";
+      if (e.target == modalUploadFile) modalUploadFile.style.display = "none";
+    }
+
+    const modalUploadFile = document.getElementById("modal-upload-file");
+    const btnUploadFile = document.getElementById("btn-upload-file");
+    const closeUploadFile = document.getElementById("close-upload-file");
+
+    btnUploadFile.onclick = () => modalUploadFile.style.display = "block";
+    closeUploadFile.onclick = () => modalUploadFile.style.display = "none";
+
+    // Modal Edit Folder
+    const modalEditFolder = document.getElementById("modal-edit-folder");
+    const closeEditFolder = document.getElementById("close-edit-folder");
+    const formEditFolder = document.getElementById("form-edit-folder");
+    const inputEditFolder = document.getElementById("edit-folder-name");
+
+    document.querySelectorAll(".item-edit-btn").forEach(button => {
+      button.addEventListener("click", function (e) {
+        e.preventDefault();
+        const folderId = this.dataset.id; // ambil langsung dari data-id
+        const li = e.target.closest("li");
+        const folderName = li.querySelector(".item-name").textContent.trim();
+        inputEditFolder.value = folderName;
+        formEditFolder.action = `/dashboard/folder/${folderId}/edit`;
+        modalEditFolder.style.display = "block";
+      });
+    });
+
+    // Close modal
+    closeEditFolder.onclick = () => modalEditFolder.style.display = "none";
+    window.onclick = (e) => {
+      if (e.target == modalEditFolder) modalEditFolder.style.display = "none";
+    };
+  </script>
+
+</body>
+
+</html>

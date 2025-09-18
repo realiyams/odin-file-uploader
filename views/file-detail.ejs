@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>File Details - <%= file.filename %>
+  </title>
+  <link rel="stylesheet" href="/css/file-details.css">
+  <!-- Font Awesome untuk tombol download/back -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+
+  <div id="file-details-container">
+    <!-- Header -->
+    <header id="file-details-header">
+      <h1>File Details</h1>
+    </header>
+
+    <!-- File Info -->
+    <div id="file-details-info">
+      <p><strong>Name:</strong> <span id="file-name">
+          <%= file.filename %>
+        </span></p>
+      <p><strong>Size:</strong> <span id="file-size">
+          <%= (file.size / 1024).toFixed(2) %> KB
+        </span></p>
+      <p><strong>Uploaded at:</strong> <span id="file-uploaded">
+          <%= file.uploadedAt.toLocaleString() %>
+        </span></p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div id="file-details-actions">
+      <!-- Download -->
+      <a href="/download/<%= fileFullPath %>" class="btn btn-download">
+        <i class="fa-solid fa-download"></i> Download
+      </a>
+
+      <!-- Back -->
+      <a href="/dashboard/<%= parentFolderPath %>" class="btn btn-back">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </a>
+    </div>
+  </div>
+
+</body>
+
+</html>

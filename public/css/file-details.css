@@ -1,0 +1,88 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Body & Container */
+body {
+  background-color: #f4f6f9;
+  padding: 2rem;
+}
+
+#file-details-container {
+  max-width: 600px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+
+/* Header */
+#file-details-header h1 {
+  color: #333;
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+/* File Info */
+#file-details-info p {
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+  color: #444;
+}
+
+#file-details-info strong {
+  color: #333;
+}
+
+#file-details-info span {
+  color: #555;
+}
+
+/* Action Buttons */
+#file-details-actions {
+  margin-top: 2rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: 0.2s;
+  cursor: pointer;
+}
+
+.btn i {
+  font-size: 1rem;
+}
+
+/* Download Button */
+.btn-download {
+  background-color: #28a745;
+  color: white;
+}
+
+.btn-download:hover {
+  background-color: #1e7e34;
+}
+
+/* Back Button */
+.btn-back {
+  background-color: #007bff;
+  color: white;
+}
+
+.btn-back:hover {
+  background-color: #0056b3;
+}
